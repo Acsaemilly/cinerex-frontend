@@ -9,6 +9,7 @@ import FuncionarioPage from './pages/FuncionarioPage.jsx'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import SessoesPage from './pages/SessoesPage.jsx'
 import FilmeSessoesPage from './pages/FilmeSessoesPage.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
 
 const router = createBrowserRouter([
   {
@@ -43,6 +44,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 )

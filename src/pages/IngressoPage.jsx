@@ -9,7 +9,7 @@ const INGRESSOS_INICIAIS = [
     {
         codigo: 1,
         sessao: '1',
-        filme: 'Interestelar',
+        filme: 'Devoradores de estrelas',
         data: '20/11/2026',
         horario: '19:30',
         sala: 'Sala 02',
@@ -20,7 +20,7 @@ const INGRESSOS_INICIAIS = [
     {
         codigo: 2,
         sessao: '2',
-        filme: 'Duna',
+        filme: 'Obsessao',
         data: '21/11/2026',
         horario: '18:00',
         sala: 'Sala 01',
@@ -31,7 +31,7 @@ const INGRESSOS_INICIAIS = [
     {
         codigo: 3,
         sessao: '2',
-        filme: 'Duna',
+        filme: 'Cinco noites no Freddy 2',
         data: '21/11/2026',
         horario: '18:00',
         sala: 'Sala 01',

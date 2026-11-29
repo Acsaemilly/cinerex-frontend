@@ -27,7 +27,7 @@ export default function AdicionarSessaoModal({ onSalvar, onFechar }) {
             style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
         >
             <div className="modal-dialog modal-dialog-centered">
-                <div className="modal-content bg-dark text-light">
+                <div className="modal-content bg-light text-dark">
 
                     <div className="modal-header">
                         <h5 className="modal-title">

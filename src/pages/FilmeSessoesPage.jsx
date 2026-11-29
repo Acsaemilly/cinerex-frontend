@@ -4,10 +4,7 @@ import Sidebar from "../components/Sidebar";
 import AdicionarSessaoModal from '../components/AdicionarSessaoModal';
 
 const SESSOES_INICIAIS = [
-    { id: 1, sala: "Sala 1", data: "01/12/2026", horario: "13:00" },
-    { id: 2, sala: "Sala 1", data: "01/12/2026", horario: "13:00" },
-    { id: 3, sala: "Sala 1", data: "01/12/2026", horario: "13:00" },
-    { id: 4, sala: "Sala 2", data: "01/12/2026", horario: "13:00" },
+    { id: 1, sala: "Sala 1", data: "01/12/2026", horario: "13:00" }
 ];
 
 function SessoesCard({ sala, sessoes, onDelete, onCriarIngresso }) {
@@ -78,7 +75,7 @@ export default function FilmeSessoesPage() {
             <main className="d-flex flex-column flex-grow-1 text-light" style={{ backgroundColor: "#191919"}}>
                 <div className="d-flex m-5 justify-content-between align-items-center">
                     <h1 className="text-danger font-poetsen">Sessoes</h1>
-                    <button className="btn btn-danger text-uppercase fw-bold rounded-2 h-75" onClick={() => setModalAberto(true)}>ADICIONAR</button>
+                    <button className="btn btn-danger text-uppercase fw-bold rounded-2 h-100" onClick={() => setModalAberto(true)}>ADICIONAR</button>
                 </div>
                 <div className="d-flex flex-column flex-grow-1 justify-content-center align-items-center">
                     <div className="d-flex flex-row text-bg-light flex-grow-1 p-3 mb-5 w-50 rounded"> {/* why doesnt this div grow horizontally? */}
