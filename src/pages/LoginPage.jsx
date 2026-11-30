@@ -21,7 +21,7 @@ function LoginPage() {
 
         try {
             await entrar(email, senha);
-            navigate("/");
+            navigate("/filmes");
         } catch (e) {
             setErro(e.message || "Falha ao realizar login.");
         } finally {

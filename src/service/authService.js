@@ -8,7 +8,8 @@ async function login(email, senha) {
     });
 
     if (!resposta.ok) {
-        throw new Error(dados.erro || "Falha ao autenticar no servidor");
+        const dados = await resposta.json().catch(() => ({}));
+        throw new Error(dados.erro || dados.message || "Falha ao autenticar no servidor");
     }
 
     return await resposta.json();
