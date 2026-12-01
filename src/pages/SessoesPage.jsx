@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import Sidebar from "../components/Sidebar";
-import { FILMES_INICIAIS } from "./FilmePage.jsx";
 import * as filmeService from "../service/filmeService.js";
-import { useAuth } from "../context/AuthContext.jsx";
+import { resolverFoto } from "../utils/posterFilme.js";
 
 function FilmeSessaoCard({ filme }) {
     const navigate = useNavigate();
@@ -61,24 +60,27 @@ function FilmeSessoesCards({ filmes }) {
 }
 
 export default function SessoesPage() {
-    const { token } = useAuth();
-    const [filmes, setFilmes] = useState(FILMES_INICIAIS);
+    const [filmes, setFilmes] = useState([]);
+    const [erro, setErro] = useState(null);
 
     useEffect(() => {
-        filmeService.listarFilmes(token)
+        let ativo = true;
+        filmeService.listarFilmes()
             .then((lista) => {
-                if (Array.isArray(lista) && lista.length > 0) {
-                    const fallbackMap = Object.fromEntries(FILMES_INICIAIS.map((f) => [f.nome, f.foto]));
-                    setFilmes(lista.map((f) => ({
+                if (ativo) {
+                    setFilmes((lista || []).map((f) => ({
                         ...f,
-                        foto: f.foto || fallbackMap[f.nome] || null
+                        foto: resolverFoto(f)
                     })));
                 }
             })
-            .catch(() => {
-                // Mantém FILMES_INICIAIS se API não estiver acessível
+            .catch((e) => {
+                if (ativo) setErro(e.message || "Não foi possível carregar os filmes.");
             });
-    }, [token]);
+        return () => {
+            ativo = false;
+        };
+    }, []);
 
     return (
         <div className="d-flex min-vh-100" style={{ backgroundColor: "#181818" }}>
@@ -90,6 +92,12 @@ export default function SessoesPage() {
                 <div className="d-flex w-100 justify-content-between align-items-center">
                     <h1 className="text-danger font-poetsen">Sessões por Filme</h1>
                 </div>
+
+                {erro && (
+                    <div className="alert alert-danger mt-4" role="alert">
+                        {erro}
+                    </div>
+                )}
 
                 <div
                     className="d-grid gap-4 mt-5"

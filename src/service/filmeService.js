@@ -1,13 +1,7 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api/v1";
+import * as api from "./api.js";
 
-function getHeaders(token) {
-    const headers = { "Content-Type": "application/json" };
-    const resolvedToken = token || localStorage.getItem("cinerex_token");
-    if (resolvedToken) {
-        headers["Authorization"] = `Bearer ${resolvedToken}`;
-    }
-    return headers;
-}
+// FilmeController: @RequestMapping("/api/v1/filmes") (a base /api/v1 já está no api.js)
+const PATH = "/filmes";
 
 function sanitizarPayloadFilme(filme) {
     const duracao = filme.duracao === '' || filme.duracao == null
@@ -29,87 +23,23 @@ function sanitizarPayloadFilme(filme) {
     };
 }
 
-async function listarFilmes(token) {
-    const resposta = await fetch(`${BASE_URL}/filmes`, {
-        method: "GET",
-        headers: getHeaders(token)
-    });
-
-    if (!resposta.ok) {
-        const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao listar filmes");
-    }
-
-    return await resposta.json();
+export async function listarFilmes() {
+    return await api.send(PATH);
 }
 
-async function buscarFilmePorId(id, token) {
-    const resposta = await fetch(`${BASE_URL}/filmes/${id}`, {
-        method: "GET",
-        headers: getHeaders(token)
-    });
-
-    if (!resposta.ok) {
-        const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao buscar filme");
-    }
-
-    return await resposta.json();
+export async function buscarFilmePorId(id) {
+    return await api.send(`${PATH}/${id}`);
 }
 
-async function criarFilme(filme, token) {
-    const payload = sanitizarPayloadFilme(filme);
-    const resposta = await fetch(`${BASE_URL}/filmes`, {
-        method: "POST",
-        headers: getHeaders(token),
-        body: JSON.stringify(payload)
-    });
-
-    if (!resposta.ok) {
-        const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao cadastrar filme");
-    }
-
-    const location = resposta.headers.get("Location");
-    const id = location ? Number(location.split("/").pop()) : null;
-    return { id, ...payload, foto: filme.foto, descricao: filme.descricao, duracao: filme.duracao, genero: filme.genero };
+export async function criarFilme(filme) {
+    // Backend responde 201 sem corpo; a lista é recarregada em seguida.
+    return await api.send(PATH, "POST", JSON.stringify(sanitizarPayloadFilme(filme)));
 }
 
-async function atualizarFilme(id, filme, token) {
-    const payload = sanitizarPayloadFilme(filme);
-    const resposta = await fetch(`${BASE_URL}/filmes/${id}`, {
-        method: "PUT",
-        headers: getHeaders(token),
-        body: JSON.stringify(payload)
-    });
-
-    if (!resposta.ok) {
-        const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao atualizar filme");
-    }
-
-    return { id, ...payload, foto: filme.foto, descricao: filme.descricao, duracao: filme.duracao, genero: filme.genero };
+export async function atualizarFilme(id, filme) {
+    return await api.send(`${PATH}/${id}`, "PUT", JSON.stringify(sanitizarPayloadFilme(filme)));
 }
 
-async function deletarFilme(id, token) {
-    const resposta = await fetch(`${BASE_URL}/filmes/${id}`, {
-        method: "DELETE",
-        headers: getHeaders(token)
-    });
-
-    if (!resposta.ok) {
-        const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao excluir filme");
-    }
-
-    return true;
+export async function deletarFilme(id) {
+    return await api.send(`${PATH}/${id}`, "DELETE");
 }
-
-export {
-    listarFilmes,
-    buscarFilmePorId,
-    criarFilme,
-    atualizarFilme,
-    deletarFilme,
-    BASE_URL
-};

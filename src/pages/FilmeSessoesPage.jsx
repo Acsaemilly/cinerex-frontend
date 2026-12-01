@@ -2,9 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from "react-router";
 import Sidebar from "../components/Sidebar";
 import AdicionarSessaoModal from '../components/AdicionarSessaoModal';
-import { FILMES_INICIAIS } from './FilmePage';
 import * as filmeService from '../service/filmeService.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { resolverFoto } from '../utils/posterFilme.js';
 
 const SESSOES_INICIAIS = [
     { id: 1, sala: "Sala 1", data: "01/12/2026", horario: "13:00" }
@@ -61,9 +60,9 @@ export default function FilmeSessoesPage() {
     const navigate = useNavigate();
     const { filmeId } = useParams();
     const location = useLocation();
-    const { token } = useAuth();
 
     const [ filme, setFilme ] = useState(location.state?.filme || null);
+    const [ erroFilme, setErroFilme ] = useState(null);
     const [ sessoes, setSessoes ] = useState(SESSOES_INICIAIS);
     const [ modalAberto, setModalAberto ] = useState(false);
     const [ carregandoFilme, setCarregandoFilme ] = useState(!location.state?.filme);
@@ -71,25 +70,19 @@ export default function FilmeSessoesPage() {
     useEffect(() => {
         if (!filme && filmeId) {
             setCarregandoFilme(true);
-            filmeService.buscarFilmePorId(filmeId, token)
+            setErroFilme(null);
+            filmeService.buscarFilmePorId(filmeId)
                 .then((dados) => {
-                    const fallback = FILMES_INICIAIS.find((f) => String(f.id) === String(filmeId));
-                    setFilme({
-                        ...dados,
-                        foto: dados.foto || fallback?.foto || null
-                    });
+                    setFilme({ ...dados, foto: resolverFoto(dados) });
                 })
-                .catch(() => {
-                    const fallback = FILMES_INICIAIS.find((f) => String(f.id) === String(filmeId));
-                    if (fallback) {
-                        setFilme(fallback);
-                    }
+                .catch((e) => {
+                    setErroFilme(e.message || "Não foi possível carregar o filme.");
                 })
                 .finally(() => {
                     setCarregandoFilme(false);
                 });
         }
-    }, [filme, filmeId, token]);
+    }, [filme, filmeId]);
 
     function onDelete(id) {
         setSessoes(sessoes.filter((sessao) => sessao.id !== id));
@@ -121,7 +114,9 @@ export default function FilmeSessoesPage() {
                 <Sidebar />
                 <main className="d-flex flex-column flex-grow-1 text-light justify-content-center align-items-center">
                     <h4>Filme não encontrado</h4>
-                    <p className="text-secondary">O filme solicitado não foi localizado.</p>
+                    <p className="text-secondary">
+                        {erroFilme || "O filme solicitado não foi localizado."}
+                    </p>
                     <button className="btn btn-danger mt-3" onClick={() => navigate('/filmes')}>
                         Voltar para Filmes
                     </button>
