@@ -1,7 +1,7 @@
 import SideBar from "../components/Sidebar.jsx";
 import { useEffect, useState } from "react";
 import Table from "../components/Table.jsx";
-import { api } from "../service/api.js";
+import * as api from "../service/api.js";
 
 function IngressoPage() {
     const [ingressos, setIngressos] = useState([]);
@@ -19,7 +19,7 @@ function IngressoPage() {
 
     // Carrega os ingressos reais do backend
     useEffect(() => {
-        api("/ingressos")
+        api.send("/ingressos")
             .then(setIngressos)
             .catch((e) => alert(e.message));
     }, []);

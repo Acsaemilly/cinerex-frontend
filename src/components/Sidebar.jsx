@@ -1,11 +1,18 @@
 import logo from '../assets/logo.png'
 import {useNavigate} from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
+import * as api from "../service/api.js";
+import { useEffect, useState } from 'react';
 
 function Sidebar() {
     const navigate = useNavigate();
-    const { usuario, sair } = useAuth();
-    const ehAdmin = usuario?.cargo === "ADMINISTRADOR";
+    const { sair } = useAuth();
+    const [ehAdmin, setEhAdmin] = useState(false);
+    useEffect(() => {
+        const usuario = api.getUsuario();
+        setEhAdmin(usuario.cargo === "ADMINISTRADOR");
+        console.log(usuario.cargo);
+    });
 
     const handleSair = async () => {
         await sair();

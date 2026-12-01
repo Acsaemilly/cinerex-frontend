@@ -3,12 +3,16 @@ import { useEffect, useState } from "react";
 import { Navigate } from "react-router";
 import Table from "../components/TableFuncionario.jsx";
 import FuncionarioModal from "../components/FuncionarioModal.jsx";
-import { api } from "../service/api.js";
-import { useAuth } from "../context/AuthContext.jsx";
+import * as api from "../service/api.js";
 
 function FuncionarioPage() {
-    const { usuario } = useAuth();
-    const ehAdmin = usuario?.cargo === "ADMINISTRADOR";
+
+    const [ehAdmin, setEhAdmin] = useState(true);
+    useEffect(() => {
+        const usuario = api.getUsuario();
+        console.log(usuario);
+        setEhAdmin(usuario.cargo === "ADMINISTRADOR");
+    }, []);
 
     const [funcionarios, setFuncionarios] = useState([]);
     const [showModal, setShowModal] = useState(false);
@@ -22,7 +26,7 @@ function FuncionarioPage() {
     // Carrega funcionários reais (somente se for administrador)
     useEffect(() => {
         if (!ehAdmin) return;
-        api("/funcionarios")
+        api.send("/funcionarios")
             .then(setFuncionarios)
             .catch((e) => alert(e.message));
     }, [ehAdmin]);
@@ -83,18 +87,12 @@ function FuncionarioPage() {
 
         try {
             if (funcionarioToEdit) {
-                const atualizado = await api(`/funcionarios/${funcionarioToEdit.id}`, {
-                    method: "PUT",
-                    body: JSON.stringify(payload),
-                });
+                const atualizado = await api.send(`/funcionarios/${funcionarioToEdit.id}`, "PUT", JSON.stringify(payload));
                 setFuncionarios((prev) =>
                     prev.map((f) => (f.id === atualizado.id ? atualizado : f))
                 );
             } else {
-                const criado = await api("/funcionarios", {
-                    method: "POST",
-                    body: JSON.stringify(payload),
-                });
+                const criado = await api.send("/funcionarios", "POST", JSON.stringify(payload));
                 setFuncionarios((prev) => [...prev, criado]);
             }
             handleClose();
