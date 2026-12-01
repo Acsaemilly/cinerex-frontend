@@ -10,12 +10,22 @@ function getHeaders(token) {
 }
 
 function sanitizarPayloadFilme(filme) {
+    const duracao = filme.duracao === '' || filme.duracao == null
+        ? null
+        : Number(filme.duracao);
+
     return {
         nome: filme.nome?.trim(),
         classificacao: filme.classificacao,
         ano: Number(filme.ano),
         diretor: filme.diretor?.trim(),
-        preco: Number(filme.preco)
+        preco: Number(filme.preco),
+        // Campos opcionais aceitos pelo backend (RequestPostFilme/RequestPutFilme)
+        duracao: duracao != null && duracao > 0 ? duracao : null,
+        descricao: filme.descricao?.trim() || null,
+        genero: filme.genero?.trim() || null,
+        distribuicao: filme.distribuicao?.trim() || null,
+        foto: filme.foto || null
     };
 }
 
@@ -27,7 +37,7 @@ async function listarFilmes(token) {
 
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.message || erro.erro || "Falha ao listar filmes");
+        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao listar filmes");
     }
 
     return await resposta.json();
@@ -41,7 +51,7 @@ async function buscarFilmePorId(id, token) {
 
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.message || erro.erro || "Falha ao buscar filme");
+        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao buscar filme");
     }
 
     return await resposta.json();
@@ -57,7 +67,7 @@ async function criarFilme(filme, token) {
 
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.message || erro.erro || "Falha ao cadastrar filme");
+        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao cadastrar filme");
     }
 
     const location = resposta.headers.get("Location");
@@ -75,7 +85,7 @@ async function atualizarFilme(id, filme, token) {
 
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.message || erro.erro || "Falha ao atualizar filme");
+        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao atualizar filme");
     }
 
     return { id, ...payload, foto: filme.foto, descricao: filme.descricao, duracao: filme.duracao, genero: filme.genero };
@@ -89,7 +99,7 @@ async function deletarFilme(id, token) {
 
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.message || erro.erro || "Falha ao excluir filme");
+        throw new Error(erro.detail || erro.message || erro.erro || "Falha ao excluir filme");
     }
 
     return true;
