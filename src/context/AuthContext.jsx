@@ -20,10 +20,8 @@ export function AuthProvider({ children }) {
     }
 
     async function sair() {
-        api.setUsuario(null);
-        api.setToken(null);
-        setUsuario(null);
-        setToken(null);
+        api.deleteStoredUser();
+        api.deleteToken();
     }
 
     const value = {

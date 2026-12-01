@@ -60,13 +60,12 @@ function SalaPage() {
     }
   };
 
-  const handleDeleteSala = async (id) => {
+  const handleDeleteSala = (id) => {
     const salaAlvo = salas.find((s) => s.id === id);
-    if (!window.confirm(`Deseja realmente remover a Sala ${salaAlvo?.numero}?`)) return;
-
     try {
-      await salaService.deletarSala(id);
-      setSalas((prev) => prev.filter((s) => s.id !== id));
+      salaService.deletarSala(id).then(() => {
+      setSalas((prev) => prev.filter((s) => s.id !== id))
+      });
     } catch (e) {
       alert(e.message);
     }

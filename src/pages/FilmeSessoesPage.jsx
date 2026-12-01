@@ -2,12 +2,11 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from "react-router";
 import Sidebar from "../components/Sidebar";
 import AdicionarSessaoModal from '../components/AdicionarSessaoModal';
-import * as filmeService from '../service/filmeService.js';
-import { resolverFoto } from '../utils/posterFilme.js';
-
-const SESSOES_INICIAIS = [
-    { id: 1, sala: "Sala 1", data: "01/12/2026", horario: "13:00" }
-];
+import * as api from "../service/api";
+import * as sessaoService from "../service/sessaoService";
+import * as ingressoService from "../service/ingressoService";
+import * as salaService from "../service/salaService";
+import * as filmeService from "../service/filmeService";
 
 function SessoesCard({ sala, sessoes, onDelete, onCriarIngresso }) {
     const linhas = sessoes.map((sessao) => (
@@ -61,39 +60,49 @@ export default function FilmeSessoesPage() {
     const { filmeId } = useParams();
     const location = useLocation();
 
+    const [ salas, setSalas ] = useState([]);
     const [ filme, setFilme ] = useState(location.state?.filme || null);
-    const [ erroFilme, setErroFilme ] = useState(null);
-    const [ sessoes, setSessoes ] = useState(SESSOES_INICIAIS);
+    const [ sessoes, setSessoes ] = useState([]);
     const [ modalAberto, setModalAberto ] = useState(false);
     const [ carregandoFilme, setCarregandoFilme ] = useState(!location.state?.filme);
 
     useEffect(() => {
-        if (!filme && filmeId) {
-            setCarregandoFilme(true);
-            setErroFilme(null);
-            filmeService.buscarFilmePorId(filmeId)
-                .then((dados) => {
-                    setFilme({ ...dados, foto: resolverFoto(dados) });
-                })
-                .catch((e) => {
-                    setErroFilme(e.message || "Não foi possível carregar o filme.");
-                })
-                .finally(() => {
-                    setCarregandoFilme(false);
-                });
-        }
-    }, [filme, filmeId]);
+        salaService.listarSalas().then(salasCarregadas => setSalas(salasCarregadas));
+        sessaoService.listarSessoes().then(sessoesCarregadas => setSessoes(
+            sessoesCarregadas.filter(sessao => sessao.filme == filme.nome)
+        ));
+    }, []);
 
     function onDelete(id) {
-        setSessoes(sessoes.filter((sessao) => sessao.id !== id));
+        sessaoService.deletarSessao(id).then(() => {
+            setSessoes(sessoes.filter((sessao) => sessao.id !== id));
+        });
     }
 
     function onCriarIngresso(id) {
         alert(`Ingresso para a sessao ${id} criado!`);
+        ingressoService.criarIngresso(false, id);
     }
 
-    function onSalvar(sessao) {
-        setSessoes(sessoes.concat([ { ...sessao, id: Date.now() } ]));
+    async function onSalvar(sessao) {
+        const oFilme = await filmeService.buscarFilmePorId(filmeId);
+        const salaEscolhida = salas.find(sala => sala.nome == sessao.sala);
+        const dataISO = sessao.data.split("/").reverse().join("-");
+        let [horaString, minutoString] = sessao.horario.split(":");
+        let hora = Number(horaString);
+        let minuto = Number(minutoString);
+        minuto += oFilme.duracao;
+        while (minuto >= 60) {
+            minuto -= 60;
+            hora++;
+        }
+        const obj = {
+            filmeId: Number(filmeId),
+            salaId: salaEscolhida.id,
+            inicio: `${dataISO} ${sessao.horario}`,
+            fim: `${dataISO} ${hora.toLocaleString("en-US", { minimumIntegerDigits: 2, useGrouping: false })}:${minuto.toLocaleString("en-US", { minimumIntegerDigits: 2, useGrouping: false })}`
+        };
+        sessaoService.criarSessao(obj).then(sessaoCriada => setSessoes(sessoes.concat(sessaoCriada)));
     }
 
     if (carregandoFilme) {

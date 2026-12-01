@@ -1,11 +1,20 @@
 import logo from '../assets/logo.png'
 import {useNavigate} from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useState, useEffect } from "react";
+import * as api from "../service/api.js";
 
 function Sidebar() {
     const navigate = useNavigate();
-    const { sair, usuario } = useAuth();
-    const ehAdmin = usuario?.cargo === "ADMINISTRADOR";
+    const { sair } = useAuth();
+    const [ehAdmin, setEhAdmin] = useState(false);
+
+    useEffect(() => {
+        const usuario = api.getUsuario();
+        if (usuario == null)
+            navigate("/");
+        setEhAdmin(usuario.cargo === "ADMINISTRADOR");
+    }, []);
 
     const handleSair = async () => {
         await sair();
@@ -32,12 +41,6 @@ function Sidebar() {
             style={{ height: 60 }}
             onClick={() => navigate('/salas')}
             > Salas </button>
-
-            <button type="button" 
-            className = "btn btn-light w-100 mt-4"
-            style={{ height: 60 }}
-            onClick={() => navigate('/sessoes')}
-            > Sessoes </button>
 
             <button type="button" 
             className = "btn btn-light w-100 mt-4"

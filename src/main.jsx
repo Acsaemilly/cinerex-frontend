@@ -7,7 +7,6 @@ import SalaPage from './pages/SalaPage.jsx'
 import IngressoPage from './pages/IngressoPage.jsx'
 import FuncionarioPage from './pages/FuncionarioPage.jsx'
 import 'bootstrap-icons/font/bootstrap-icons.css'
-import SessoesPage from './pages/SessoesPage.jsx'
 import FilmeSessoesPage from './pages/FilmeSessoesPage.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 
@@ -27,10 +26,6 @@ const router = createBrowserRouter([
   {
     path: "/ingressos",
     element: <IngressoPage/>
-  },
-  {
-    path: "/sessoes",
-    element: <SessoesPage />
   },
   {
     path: "/funcionarios",

@@ -65,10 +65,6 @@ function FilmePage() {
 
   const handleDeleteFilme = async (id) => {
     const filmeAlvo = filmes.find((f) => f.id === id);
-    const confirmou = window.confirm(
-      `Deseja realmente remover o filme "${filmeAlvo?.nome || ''}"?`
-    );
-    if (!confirmou) return;
 
     try {
       await filmeService.deletarFilme(id);

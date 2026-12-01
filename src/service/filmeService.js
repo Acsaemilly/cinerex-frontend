@@ -1,45 +1,34 @@
-import * as api from "./api.js";
+import * as api from "../service/api";
 
-// FilmeController: @RequestMapping("/api/v1/filmes") (a base /api/v1 já está no api.js)
-const PATH = "/filmes";
-
-function sanitizarPayloadFilme(filme) {
-    const duracao = filme.duracao === '' || filme.duracao == null
-        ? null
-        : Number(filme.duracao);
-
-    return {
-        nome: filme.nome?.trim(),
-        classificacao: filme.classificacao,
-        ano: Number(filme.ano),
-        diretor: filme.diretor?.trim(),
-        preco: Number(filme.preco),
-        // Campos opcionais aceitos pelo backend (RequestPostFilme/RequestPutFilme)
-        duracao: duracao != null && duracao > 0 ? duracao : null,
-        descricao: filme.descricao?.trim() || null,
-        genero: filme.genero?.trim() || null,
-        distribuicao: filme.distribuicao?.trim() || null,
-        foto: filme.foto || null
-    };
+async function listarFilmes() {
+    return await api.send("/filmes");
 }
 
-export async function listarFilmes() {
-    return await api.send(PATH);
+async function buscarFilmePorId(id) {
+    return await api.send(`/filmes/${id}`);
 }
 
-export async function buscarFilmePorId(id) {
-    return await api.send(`${PATH}/${id}`);
+async function criarFilme(filme) {
+    const resposta = await api.send("/filmes", "POST", JSON.stringify(filme));
+
+    const location = resposta.headers.get("Location");
+    const id = location ? Number(location.split("/").pop()) : null;
+    return { id, ...payload, foto: filme.foto, descricao: filme.descricao, duracao: filme.duracao, genero: filme.genero };
 }
 
-export async function criarFilme(filme) {
-    // Backend responde 201 sem corpo; a lista é recarregada em seguida.
-    return await api.send(PATH, "POST", JSON.stringify(sanitizarPayloadFilme(filme)));
+async function atualizarFilme(id, filme) {
+    const resposta = await api.send(`/filmes/${id}`, "PUT", JSON.stringify(filme));
+    return { id, ...payload, foto: filme.foto, descricao: filme.descricao, duracao: filme.duracao, genero: filme.genero };
 }
 
-export async function atualizarFilme(id, filme) {
-    return await api.send(`${PATH}/${id}`, "PUT", JSON.stringify(sanitizarPayloadFilme(filme)));
+async function deletarFilme(id) {
+    const resposta = await api.send(`/filmes/${id}`, "DELETE");
 }
 
-export async function deletarFilme(id) {
-    return await api.send(`${PATH}/${id}`, "DELETE");
-}
+export {
+    listarFilmes,
+    buscarFilmePorId,
+    criarFilme,
+    atualizarFilme,
+    deletarFilme
+};

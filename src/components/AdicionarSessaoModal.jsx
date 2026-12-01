@@ -1,8 +1,11 @@
-
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
+import * as salaService from "../service/salaService";
 
 export default function AdicionarSessaoModal({ onSalvar, onFechar }) {
+    const [salas, setSalas] = useState([]);
+    useEffect(() => {
+        salaService.listarSalas().then(salasCarregadas => setSalas(salasCarregadas))
+    }, []);
     const [sala, setSala] = useState("");
     const [data, setData] = useState("");
     const [horario, setHorario] = useState("");
@@ -52,9 +55,7 @@ export default function AdicionarSessaoModal({ onSalvar, onFechar }) {
                                     required
                                 >
                                     <option value="">Selecione uma sala</option>
-                                    <option value="Sala 1">Sala 1</option>
-                                    <option value="Sala 2">Sala 2</option>
-                                    <option value="Sala 3">Sala 3</option>
+                                    {salas.map((sala, index) => <option value={sala.nome}>{sala.nome}</option>)}
                                 </select>
                             </div>
 

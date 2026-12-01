@@ -29,16 +29,26 @@ export function setUsuario(usuario) {
     }
 }
 
+export function deleteToken() {
+    localStorage.removeItem("cinerex_token");
+}
+
+export function deleteStoredUser() {
+    localStorage.removeItem("cinerex_usuario");
+}
+
 export async function send(path, method = "GET", body) {
-    const token = getToken();
-    const res = await fetch(`${BASE_URL}${path}`, {
+    console.log(`${method} ${BASE_URL}${path} ${body}`);
+    let token = getToken();
+    const obj = {
         method,
         body,
         headers: {
             "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
         }
-    });
+    };
+    const res = await fetch(`${BASE_URL}${path}`, obj);
 
     if (!res.ok) {
         // Token expirado/inválido: descarta a sessão e volta para o início (rota protegida leva ao login)
