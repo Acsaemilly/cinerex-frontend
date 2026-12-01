@@ -1,16 +1,16 @@
-
 import SideBar from "../components/Sidebar.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Navigate } from "react-router";
 import Table from "../components/TableFuncionario.jsx";
 import FuncionarioModal from "../components/FuncionarioModal.jsx";
-
-const FUNCIONARIOS_INICIAIS = [
-    { id: 1, email: 'joao@example.com', senha: '123456', cargo: 'ADMINISTRADOR' },
-    { id: 2, email: 'maria@example.com', senha: '123456', cargo: 'USUARIO' },
-];
+import { api } from "../service/api.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 function FuncionarioPage() {
-    const [funcionarios, setFuncionarios] = useState(FUNCIONARIOS_INICIAIS);
+    const { usuario } = useAuth();
+    const ehAdmin = usuario?.cargo === "ADMINISTRADOR";
+
+    const [funcionarios, setFuncionarios] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [funcionarioToEdit, setFuncionarioToEdit] = useState(null);
 
@@ -18,6 +18,17 @@ function FuncionarioPage() {
     const [id, setId] = useState("");
     const [email, setEmail] = useState("");
     const [cargo, setCargo] = useState("");
+
+    // Carrega funcionários reais (somente se for administrador)
+    useEffect(() => {
+        if (!ehAdmin) return;
+        api("/funcionarios")
+            .then(setFuncionarios)
+            .catch((e) => alert(e.message));
+    }, [ehAdmin]);
+
+    // Somente ADMINISTRADOR acessa esta página
+    if (!ehAdmin) return <Navigate to="/" replace />;
 
     // Filtragem dos funcionários
     const funcionariosFiltrados = funcionarios.filter((funcionario) => {
@@ -64,27 +75,42 @@ function FuncionarioPage() {
     };
 
     // Salvar (cria ou atualiza)
-    const handleSave = (dados) => {
-        setFuncionarios((prev) => {
-            const existe = prev.some((f) => f.id === dados.id);
+    const handleSave = async (dados) => {
+        const payload = { email: dados.email, cargo: dados.cargo };
+        // Na edição, se a senha não veio, o backend mantém a atual
+        if (dados.senha) payload.senha = dados.senha;
+        if (dados.nome) payload.nome = dados.nome;
 
-            if (existe) {
-                // Atualiza: se a senha não veio, mantém a atual
-                return prev.map((f) =>
-                    f.id === dados.id ? { ...f, ...dados } : f
+        try {
+            if (funcionarioToEdit) {
+                const atualizado = await api(`/funcionarios/${funcionarioToEdit.id}`, {
+                    method: "PUT",
+                    body: JSON.stringify(payload),
+                });
+                setFuncionarios((prev) =>
+                    prev.map((f) => (f.id === atualizado.id ? atualizado : f))
                 );
+            } else {
+                const criado = await api("/funcionarios", {
+                    method: "POST",
+                    body: JSON.stringify(payload),
+                });
+                setFuncionarios((prev) => [...prev, criado]);
             }
-
-            // Cria
-            return [...prev, dados];
-        });
-
-        handleClose();
+            handleClose();
+        } catch (e) {
+            alert(e.status === 409 ? "Já existe um funcionário com este email" : e.message);
+        }
     };
 
-    const handleDelete = (id) => {
+    const handleDelete = async (id) => {
         if (window.confirm('Deseja realmente excluir este funcionário?')) {
-            setFuncionarios((prev) => prev.filter((f) => f.id !== id));
+            try {
+                await api(`/funcionarios/${id}`, { method: "DELETE" });
+                setFuncionarios((prev) => prev.filter((f) => f.id !== id));
+            } catch (e) {
+                alert(e.message);
+            }
         }
     };
 

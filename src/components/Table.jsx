@@ -51,9 +51,9 @@ const TableBody = ({ ingressos, onCancel, onUse }) => {
                         className="btn btn-sm"
                         onClick={() => onCancel(row.codigo)}
                         title="Cancelar ingresso"
-                        disabled={row.status === "Cancelado"}
+                        disabled={row.status !== "Disponível"}
                     >
-                        <i class="bi bi-ban"></i>
+                        <i className="bi bi-ban"></i>
                     </button>
 
                    <button

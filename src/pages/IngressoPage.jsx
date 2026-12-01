@@ -1,48 +1,10 @@
-
 import SideBar from "../components/Sidebar.jsx";
-import { useNavigate } from "react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Table from "../components/Table.jsx";
-
-
-const INGRESSOS_INICIAIS = [
-    {
-        codigo: 1,
-        sessao: '1',
-        filme: 'Devoradores de estrelas',
-        data: '20/11/2026',
-        horario: '19:30',
-        sala: 'Sala 02',
-        tipo: 'Inteira',
-        valor: 20.00,
-        status: 'Disponível'
-    },
-    {
-        codigo: 2,
-        sessao: '2',
-        filme: 'Obsessao',
-        data: '21/11/2026',
-        horario: '18:00',
-        sala: 'Sala 01',
-        tipo: 'Meia',
-        valor: 10.00,
-        status: 'Disponível'
-    },
-    {
-        codigo: 3,
-        sessao: '2',
-        filme: 'Cinco noites no Freddy 2',
-        data: '21/11/2026',
-        horario: '18:00',
-        sala: 'Sala 01',
-        tipo: 'Meia',
-        valor: 10.00,
-        status: 'Cancelado'
-    }
-];
+import { api } from "../service/api.js";
 
 function IngressoPage() {
-    const [ingressos, setIngressos] = useState(INGRESSOS_INICIAIS);
+    const [ingressos, setIngressos] = useState([]);
 
     // Pesquisa
     const [pesquisa, setPesquisa] = useState("");
@@ -54,6 +16,13 @@ function IngressoPage() {
     const [sala, setSala] = useState("");
     const [tipo, setTipo] = useState("");
     const [status, setStatus] = useState("");
+
+    // Carrega os ingressos reais do backend
+    useEffect(() => {
+        api("/ingressos")
+            .then(setIngressos)
+            .catch((e) => alert(e.message));
+    }, []);
 
     // Filtragem dos ingressos
     const ingressosFiltrados = ingressos.filter((ingresso) => {
@@ -99,25 +68,33 @@ function IngressoPage() {
     );
 });
 
-    // Cancelar ingresso
-    const onCancel = (codigo) => {
+    const atualizarStatus = (codigo, novoStatus) => {
         setIngressos((ingressosAtuais) =>
             ingressosAtuais.map((ingresso) =>
                 ingresso.codigo === codigo
-                    ? { ...ingresso, status: "Cancelado" }
+                    ? { ...ingresso, status: novoStatus }
                     : ingresso
             )
         );
     };
 
-    const onUse = (codigo) => {
-        setIngressos((ingressosAtuais) =>
-            ingressosAtuais.map((ingresso) =>
-                ingresso.codigo === codigo
-                    ? { ...ingresso, status: "Utilizado" }
-                    : ingresso
-            )
-        );
+    // Cancelar ingresso
+    const onCancel = async (codigo) => {
+        try {
+            await api(`/ingressos/${codigo}/cancelar`, { method: "PATCH" });
+            atualizarStatus(codigo, "Cancelado");
+        } catch (e) {
+            alert(e.message);
+        }
+    };
+
+    const onUse = async (codigo) => {
+        try {
+            await api(`/ingressos/${codigo}/utilizar`, { method: "PATCH" });
+            atualizarStatus(codigo, "Utilizado");
+        } catch (e) {
+            alert(e.message);
+        }
     };
 
     // Limpar filtros

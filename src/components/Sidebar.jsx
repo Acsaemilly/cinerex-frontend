@@ -1,8 +1,16 @@
 import logo from '../assets/logo.png'
 import {useNavigate} from 'react-router'
+import { useAuth } from '../context/AuthContext.jsx'
 
 function Sidebar() {
     const navigate = useNavigate();
+    const { usuario, sair } = useAuth();
+    const ehAdmin = usuario?.cargo === "ADMINISTRADOR";
+
+    const handleSair = async () => {
+        await sair();
+        navigate('/');
+    };
 
     return(
         <div className="sidebar align-items-center text-bg-light vh-100 d-flex flex-column position-sticky top-0 flex-shrink-0"
@@ -37,16 +45,19 @@ function Sidebar() {
             onClick={() => navigate('/ingressos')}
             > Ingressos </button>
 
-            <button type="button" 
-            className = "btn btn-light w-100 mt-4"
-            style={{ height: 60 }}
-            onClick={() => navigate('/funcionarios')}
-            > Funcionários </button>
+            {/* Menu Funcionários: somente ADMINISTRADOR */}
+            {ehAdmin && (
+                <button type="button" 
+                className = "btn btn-light w-100 mt-4"
+                style={{ height: 60 }}
+                onClick={() => navigate('/funcionarios')}
+                > Funcionários </button>
+            )}
 
              <button type="button" 
             className = "btn btn-danger w-50 mt-5"
             style={{ height: 60 }}
-            onClick={() => navigate('/')}
+            onClick={handleSair}
             > Sair </button>
         </div>
     )

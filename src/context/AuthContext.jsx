@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import * as authService from "../service/authService.js";
+import { definirToken } from "../service/api.js";
 
 const AuthContext = createContext(null);
 
@@ -12,11 +13,16 @@ export function AuthProvider({ children }) {
             return null;
         }
     });
-    const [token, setToken] = useState(() => localStorage.getItem("cinerex_token") || null);
+    const [token, setToken] = useState(() => {
+        const salvo = localStorage.getItem("cinerex_token") || null;
+        definirToken(salvo); // sessão restaurada (F5): entrega o token ao cliente da API
+        return salvo;
+    });
 
     async function entrar(email, senha) {
         const dados = await authService.login(email, senha);
         const jwt = dados.token;
+        definirToken(jwt); // usado pelas chamadas /ingressos, /funcionarios etc.
         setToken(jwt);
         localStorage.setItem("cinerex_token", jwt);
 
@@ -34,6 +40,7 @@ export function AuthProvider({ children }) {
     }
 
     async function sair() {
+        definirToken(null);
         setUsuario(null);
         setToken(null);
         localStorage.removeItem("cinerex_token");
