@@ -21,7 +21,7 @@ function SalaRow({ sala, onEdit, onDelete }) {
     <div className="d-flex align-items-center justify-content-between bg-white rounded-3 shadow-sm px-4 py-3 mb-3">
       <div className="d-flex flex-column">
         <span className="fw-semibold text-dark">Sala {sala.numero}</span>
-        {sala.nome && (
+        {sala.nome && sala.nome !== `Sala ${sala.numero}` && (
           <span className="small text-secondary">{sala.nome}</span>
         )}
       </div>

@@ -1,7 +1,7 @@
 import * as api from "../service/api";
 
-// Ajuste aqui se o endpoint do backend for diferente (ex: "/salas")
-const PATH = "/sala";
+// SalaController: @RequestMapping("/api/v1/salas") (a base /api/v1 já está no api.js)
+const PATH = "/salas";
 
 function sanitizarPayloadSala(sala, { incluirStatus = false } = {}) {
     const payload = {
